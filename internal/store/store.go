@@ -85,7 +85,9 @@ func (s *Store) loadLocked() (State, error) {
 func (s *Store) Commit(st State) (err error) {
 	s.mu.Lock()
 	defer func() {
-		err = s.removeStaleTempLocked()
+		if cerr := s.removeStaleTempLocked(); cerr != nil && err == nil {
+			err = cerr
+		}
 		s.mu.Unlock()
 	}()
 	return s.commitLocked(st)
